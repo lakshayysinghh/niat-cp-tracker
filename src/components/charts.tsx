@@ -186,19 +186,25 @@ export function ColumnChart({
   valueLabel,
   labelEvery = 1,
   ariaLabel,
+  max,
+  suffix = "",
 }: {
   data: Array<{ key: string; label: string; value: number; title: string }>;
   height?: number;
   valueLabel: string;
   labelEvery?: number;
   ariaLabel: string;
+  /** fixed top of the axis, e.g. 100 for percentages (an honest 0–100 scale) */
+  max?: number;
+  /** appended to axis ticks and the top label, e.g. "%" */
+  suffix?: string;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 32, r: 8, t: 18, b: 24 };
+  const pad = { l: suffix ? 38 : 32, r: 8, t: 18, b: 24 };
   const w = Math.max(0, width - pad.l - pad.r);
   const h = height - pad.t - pad.b;
-  const ticks = niceTicks(0, Math.max(1, ...data.map((d) => d.value)), 3);
+  const ticks = niceTicks(0, Math.max(max ?? 1, ...data.map((d) => d.value)), max ? 4 : 3);
   const yMax = ticks[ticks.length - 1];
   const band = data.length ? w / data.length : 0;
   const barW = Math.max(2, Math.min(24, band - 2)); // capped at 24px; >= 2px gap between neighbours
@@ -224,7 +230,7 @@ export function ColumnChart({
             <g key={t}>
               <line x1={pad.l} x2={pad.l + w} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} />
               <text x={pad.l - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[10px] tabular-nums">
-                {fmt(t)}
+                {fmt(t)}{suffix}
               </text>
             </g>
           ))}
@@ -241,7 +247,7 @@ export function ColumnChart({
                 {/* Selective label: the tallest column only. */}
                 {i === maxIdx && d.value > 0 && (
                   <text x={cx} y={y(d.value) - 5} textAnchor="middle" className="fill-foreground text-[10px] font-medium tabular-nums">
-                    {d.value}
+                    {d.value}{suffix}
                   </text>
                 )}
                 {/* Hit target: the whole band, taller than the mark. */}
