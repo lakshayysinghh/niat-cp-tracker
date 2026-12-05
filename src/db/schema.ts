@@ -284,7 +284,8 @@ export const studentRemarks = pgTable(
   ]
 );
 
-// Class attendance: one mark per student per day. No row = "Not marked" (counts as Absent).
+// Class attendance: one row per student per day with a mark and/or a note.
+// No row or no status = "Not marked" (counts as Absent).
 export const attendanceStatus = pgEnum("attendance_status", ["PRESENT", "ABSENT"]);
 
 export const attendance = pgTable(
@@ -292,7 +293,8 @@ export const attendance = pgTable(
   {
     studentId: uuid("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
     date: date("date").notNull(), // YYYY-MM-DD (IST day)
-    status: attendanceStatus("status").notNull(),
+    status: attendanceStatus("status"), // null = not marked (a row may hold only a note)
+    note: text("note"), // optional reason / remark, e.g. "sick, informed"
     markedBy: uuid("marked_by").references(() => admins.id, { onDelete: "set null" }),
     markedAt: tsz("marked_at").defaultNow().notNull(),
   },

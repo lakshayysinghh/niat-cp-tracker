@@ -99,3 +99,45 @@ export function attendanceSummary(classDays: readonly string[], presentDays: Rea
     missed, // in the order given (newest first if classDays is)
   };
 }
+
+// ---------------------------------------------------------------- remarks (reason per student per day)
+
+export type Notes = Readonly<Record<string, string>>;
+export const NOTE_MAX = 300;
+
+/** What a remark box shows: unsaved text wins over the saved note. */
+export function effectiveNote(studentId: string, savedNotes: Notes, pendingNotes: Notes): string {
+  return pendingNotes[studentId] ?? savedNotes[studentId] ?? "";
+}
+
+/** Edit a remark; typing back the saved text simply drops the pending change. */
+export function setNote(studentId: string, text: string, savedNotes: Notes, pendingNotes: Notes): Record<string, string> {
+  const next: Record<string, string> = { ...pendingNotes };
+  if (text.trim() === (savedNotes[studentId] ?? "").trim()) delete next[studentId];
+  else next[studentId] = text.slice(0, NOTE_MAX);
+  return next;
+}
+
+export interface RowChange {
+  studentId: string;
+  /** final mark; null = not marked */
+  status: Mark | null;
+  /** final remark; null = none */
+  note: string | null;
+}
+
+/**
+ * Full final state of every student whose mark or remark changed. Sending the whole row
+ * (not just the changed field) means a save can never wipe the other half.
+ */
+export function rowChanges(saved: Marks, pending: Marks, savedNotes: Notes, pendingNotes: Notes): RowChange[] {
+  const ids = new Set([...Object.keys(pending), ...Object.keys(pendingNotes)]);
+  const out: RowChange[] = [];
+  for (const studentId of ids) {
+    const status = pending[studentId] ?? saved[studentId] ?? null;
+    const note = (pendingNotes[studentId] ?? savedNotes[studentId] ?? "").trim() || null;
+    const was = { status: saved[studentId] ?? null, note: (savedNotes[studentId] ?? "").trim() || null };
+    if (status !== was.status || note !== was.note) out.push({ studentId, status, note });
+  }
+  return out;
+}

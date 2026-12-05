@@ -80,7 +80,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[niat
           label="Class attendance"
           value={classAtt.pct == null ? "—" : `${classAtt.pct}%`}
           tone={classAtt.pct != null && classAtt.pct < 75 ? "warn" : "default"}
-          hint={classAtt.classDays ? `${classAtt.present} of ${classAtt.classDays} days${classAtt.missed[0] ? ` · last missed ${classAtt.missed[0].slice(8, 10)}/${classAtt.missed[0].slice(5, 7)}` : ""}` : "not taken yet"}
+          hint={classAtt.classDays ? `${classAtt.present} of ${classAtt.classDays} days${classAtt.missed[0] ? ` · last missed ${classAtt.missed[0].slice(8, 10)}/${classAtt.missed[0].slice(5, 7)}${classAtt.notes[classAtt.missed[0]] ? ` (${classAtt.notes[classAtt.missed[0]]})` : ""}` : ""}` : "not taken yet"}
         />
         <Stat label="Contest attendance" value={pct(kpis.attendedLive, kpis.contests)} hint={`${kpis.attendedLive} of ${kpis.contests} live`} />
         <Stat label="Avg solved live" value={fixed1(kpis.avgSolvedLive)} hint="per contest attended" />

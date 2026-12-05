@@ -17,14 +17,14 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
   const batches = await listBatches();
   const requested = one(sp.batch);
   const batch = batches.find((b) => b.id === requested) ?? batches[0];
-  const day = batch ? await getAttendanceDay(batch.id, date) : { students: [], saved: {} };
+  const day = batch ? await getAttendanceDay(batch.id, date) : { students: [], saved: {}, notes: {} };
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Mark attendance" description="Pick a batch and a day, then mark each student Present or Absent. Not marked counts as Absent." />
+      <PageHeader title="Mark attendance" description="Pick a batch and a day, then mark each student Present or Absent and add a reason where needed. Not marked counts as Absent." />
       {batch ? (
         // Keyed by batch + date so unsaved marks never leak between days or batches.
-        <AttendanceSheet key={`${batch.id}-${date}`} batches={batches} batchId={batch.id} date={date} today={today} students={day.students} saved={day.saved} />
+        <AttendanceSheet key={`${batch.id}-${date}`} batches={batches} batchId={batch.id} date={date} today={today} students={day.students} saved={day.saved} notes={day.notes} />
       ) : (
         <p className="text-sm text-muted-foreground">No batches yet. Create one in Settings.</p>
       )}

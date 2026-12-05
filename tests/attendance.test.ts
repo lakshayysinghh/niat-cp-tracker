@@ -84,3 +84,36 @@ describe("attendanceSummary (Not marked counts as Absent)", () => {
     expect(attendanceSummary([], new Set()).pct).toBeNull();
   });
 });
+
+describe("remarks", () => {
+  const saved = { a: "PRESENT" } as const;
+  const notes = { b: "sick" };
+
+  it("unsaved text wins; empty when none", async () => {
+    const { effectiveNote } = await import("@/lib/attendance");
+    expect(effectiveNote("b", notes, {})).toBe("sick");
+    expect(effectiveNote("b", notes, { b: "sick, informed" })).toBe("sick, informed");
+    expect(effectiveNote("c", notes, {})).toBe("");
+  });
+
+  it("typing the saved text back drops the change; long text is capped", async () => {
+    const { setNote, NOTE_MAX } = await import("@/lib/attendance");
+    let p = setNote("b", "fever", notes, {});
+    expect(p).toEqual({ b: "fever" });
+    p = setNote("b", " sick ", notes, p);
+    expect(p).toEqual({});
+    expect(setNote("c", "x".repeat(NOTE_MAX + 50), notes, {}).c).toHaveLength(NOTE_MAX);
+  });
+
+  it("rowChanges sends the whole row, so a note never wipes a mark (and vice versa)", async () => {
+    const { rowChanges } = await import("@/lib/attendance");
+    expect(rowChanges(saved, {}, notes, { a: "late by 10 min" })).toEqual([{ studentId: "a", status: "PRESENT", note: "late by 10 min" }]);
+    expect(rowChanges(saved, { b: "ABSENT" }, notes, {})).toEqual([{ studentId: "b", status: "ABSENT", note: "sick" }]);
+    // a remark on an unmarked student: status stays null
+    expect(rowChanges(saved, {}, notes, { c: "informed in advance" })).toEqual([{ studentId: "c", status: null, note: "informed in advance" }]);
+    // clearing a note
+    expect(rowChanges(saved, {}, notes, { b: "   " })).toEqual([{ studentId: "b", status: null, note: null }]);
+    // whitespace-only edits are not changes
+    expect(rowChanges(saved, {}, notes, { b: "sick " })).toEqual([]);
+  });
+});

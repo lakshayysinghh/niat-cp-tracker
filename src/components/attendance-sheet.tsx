@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
-import { changesToSave, dayLabel, effectiveMark, markAll, savedCounts, setMark, shiftDate, type Mark } from "@/lib/attendance";
+import { dayLabel, effectiveMark, effectiveNote, markAll, NOTE_MAX, rowChanges, savedCounts, setMark, setNote, shiftDate, type Mark } from "@/lib/attendance";
 import { cn } from "@/lib/utils";
 
 type Filter = "ALL" | "PRESENT" | "ABSENT" | "NOT_MARKED";
@@ -28,6 +28,7 @@ export function AttendanceSheet({
   today,
   students,
   saved,
+  notes = {},
 }: {
   batches: Array<{ id: string; name: string; students: number }>;
   batchId: string;
@@ -35,9 +36,11 @@ export function AttendanceSheet({
   today: string;
   students: StudentRow[];
   saved: Record<string, Mark>;
+  notes?: Record<string, string>;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState<Record<string, Mark>>({});
+  const [pendingNotes, setPendingNotes] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [focus, setFocus] = useState(0);
@@ -46,7 +49,8 @@ export function AttendanceSheet({
   const rowRefs = useRef<Array<HTMLLIElement | null>>([]);
 
   const batchName = batches.find((b) => b.id === batchId)?.name ?? "Batch";
-  const changes = useMemo(() => changesToSave(saved, pending), [saved, pending]);
+  const changes = useMemo(() => rowChanges(saved, pending, notes, pendingNotes), [saved, pending, notes, pendingNotes]);
+  const changedIds = useMemo(() => new Set(changes.map((c) => c.studentId)), [changes]);
   const dirty = changes.length > 0;
   const counts = useMemo(() => savedCounts(students.map((s) => s.id), saved), [students, saved]);
 
@@ -84,6 +88,7 @@ export function AttendanceSheet({
     }
     toast.success(`Saved ${r.data?.saved ?? changes.length} mark${changes.length === 1 ? "" : "s"} for ${dayLabel(date, today)}`);
     setPending({});
+    setPendingNotes({});
     router.refresh();
   }, [dirty, saving, date, changes, today, router]);
 
@@ -225,7 +230,8 @@ export function AttendanceSheet({
         <ul className="overflow-hidden rounded-xl border border-border bg-card/40">
           {visible.map((s, i) => {
             const mark = effectiveMark(s.id, saved, pending);
-            const unsaved = pending[s.id] !== undefined && pending[s.id] !== saved[s.id];
+            const unsaved = changedIds.has(s.id);
+            const note = effectiveNote(s.id, notes, pendingNotes);
             return (
               <li
                 key={s.id}
@@ -234,7 +240,7 @@ export function AttendanceSheet({
                 }}
                 onClick={() => setFocus(i)}
                 className={cn(
-                  "flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0",
+                  "flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-3 last:border-b-0 sm:flex-nowrap",
                   unsaved && "bg-amber-500/[0.06]",
                   i === focusIndex && "relative z-10 ring-1 ring-inset ring-primary/50",
                 )}
@@ -248,7 +254,20 @@ export function AttendanceSheet({
                   </div>
                   <div className="truncate font-mono text-[11px] text-muted-foreground">{[s.niatId, s.college].filter(Boolean).join(" · ")}</div>
                 </div>
-                {mark === null && <span className="hidden shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground sm:inline">Not marked</span>}
+                <Input
+                  value={note}
+                  onChange={(e) => setPendingNotes((p) => setNote(s.id, e.target.value, notes, p))}
+                  onFocus={() => setFocus(i)}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === "Escape") (e.target as HTMLInputElement).blur();
+                  }}
+                  maxLength={NOTE_MAX}
+                  placeholder={mark === "PRESENT" ? "Remark (optional)" : "Reason / remark"}
+                  aria-label={`Remark for ${s.name ?? s.niatId}`}
+                  title={note || undefined}
+                  className={cn("order-last h-8 w-full text-xs sm:order-none sm:w-56 sm:shrink-0 lg:w-72", note && "border-primary/40")}
+                />
                 <div className="inline-flex shrink-0 overflow-hidden rounded-lg border border-border" role="group" aria-label={`Attendance for ${s.name ?? s.niatId}`}>
                   <button
                     type="button"
@@ -292,7 +311,12 @@ export function AttendanceSheet({
               <span className="text-muted-foreground">· {dayLabel(date, today)} · {batchName}</span>
             </span>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setPending({})} disabled={saving}>
+              <Button variant="outline" onClick={() => {
+                  setPending({});
+                  setPendingNotes({});
+                }}
+                disabled={saving}
+              >
                 Discard
               </Button>
               <Button onClick={save} disabled={saving}>
@@ -317,6 +341,7 @@ export function AttendanceSheet({
                 const to = leaveTo;
                 setLeaveTo(null);
                 setPending({});
+                setPendingNotes({});
                 if (to) router.push(to);
               }}
             >

@@ -29,6 +29,13 @@
       "when": 1796447483796,
       "tag": "0003_attendance",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796449784244,
+      "tag": "0004_attendance_note",
+      "breakpoints": true
     }
   ]
 }
