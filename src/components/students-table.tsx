@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CopyButton, TimeAgo } from "@/components/client-bits";
 import { HandleBadge } from "@/components/status-badge";
-import { StudentFormDialog, type EditableStudent } from "@/components/student-dialogs";
+import { StudentFormDialog, type BatchOption, type EditableStudent } from "@/components/student-dialogs";
 import { EmptyState, stickyHead, tableScroll, td, th } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,6 +17,8 @@ import { formatPhone, isPlaceholderNiatId, profileUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export interface RosterTableRow extends EditableStudent {
+  batchId: string;
+  batchName: string;
   handleStatus: "UNVERIFIED" | "VALID" | "INVALID";
   cfRating: number | null;
   cfLastOnlineAt: Date | string | null;
@@ -26,18 +28,21 @@ export interface RosterTableRow extends EditableStudent {
   upsolves: number;
 }
 
-export function StudentsTable({ rows }: { rows: RosterTableRow[] }) {
+export function StudentsTable({ rows, batches = [] }: { rows: RosterTableRow[]; batches?: BatchOption[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  const [batch, setBatch] = useState("");
+  const multiBatch = batches.length > 1;
   const [editing, setEditing] = useState<RosterTableRow | null>(null);
   const [deleting, setDeleting] = useState<RosterTableRow | null>(null);
   const [pending, setPending] = useState(false);
 
   const visible = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (!needle) return rows;
+    const inBatch = batch ? rows.filter((r) => r.batchId === batch) : rows;
+    if (!needle) return inBatch;
     const digits = needle.replace(/\D/g, "");
-    return rows.filter(
+    return inBatch.filter(
       (r) =>
         r.niatId.toLowerCase().includes(needle) ||
         (r.name ?? "").toLowerCase().includes(needle) ||
@@ -45,7 +50,7 @@ export function StudentsTable({ rows }: { rows: RosterTableRow[] }) {
         (r.college ?? "").toLowerCase().includes(needle) ||
         (digits.length >= 3 && r.phone.includes(digits)),
     );
-  }, [rows, q]);
+  }, [rows, q, batch]);
 
   async function remove() {
     if (!deleting) return;
@@ -73,9 +78,21 @@ export function StudentsTable({ rows }: { rows: RosterTableRow[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, NIAT ID, handle, college or phone" aria-label="Search students" className="h-8 pl-8 text-[13px]" />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative w-full max-w-md">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, NIAT ID, handle, college or phone" aria-label="Search students" className="h-8 pl-8 text-[13px]" />
+        </div>
+        {multiBatch && (
+          <select value={batch} onChange={(e) => setBatch(e.target.value)} aria-label="Batch" className="h-8 rounded-md border border-input bg-transparent px-2 text-xs text-foreground">
+            <option value="">All batches</option>
+            {batches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       <section className={cn(tableScroll, "rounded-xl border border-border bg-card/40")} style={{ maxHeight: "calc(100vh - 250px)", minHeight: 280 }}>
@@ -111,7 +128,9 @@ export function StudentsTable({ rows }: { rows: RosterTableRow[] }) {
                 </td>
                 <td className={td}>
                   <div className="max-w-[240px] truncate">{r.name ?? <span className="text-muted-foreground">—</span>}</div>
-                  {r.college && <div className="max-w-[240px] truncate text-[11px] text-muted-foreground">{r.college}</div>}
+                  {(multiBatch || r.college) && (
+                    <div className="max-w-[240px] truncate text-[11px] text-muted-foreground">{[multiBatch ? r.batchName : null, r.college].filter(Boolean).join(" · ")}</div>
+                  )}
                 </td>
                 <td className={cn(td, "whitespace-nowrap text-xs text-muted-foreground")}>
                   <CopyButton value={r.phone} label={formatPhone(r.phone)} />
@@ -162,7 +181,7 @@ export function StudentsTable({ rows }: { rows: RosterTableRow[] }) {
         {visible.length} of {rows.length} students
       </p>
 
-      {editing && <StudentFormDialog key={editing.id} open onOpenChange={(v) => !v && setEditing(null)} student={editing} />}
+      {editing && <StudentFormDialog key={editing.id} open onOpenChange={(v) => !v && setEditing(null)} student={editing} batches={batches} />}
 
       <Dialog open={Boolean(deleting)} onOpenChange={(v) => !v && setDeleting(null)}>
         <DialogContent>

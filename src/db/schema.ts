@@ -284,6 +284,21 @@ export const studentRemarks = pgTable(
   ]
 );
 
+// Class attendance: one mark per student per day. No row = "Not marked" (counts as Absent).
+export const attendanceStatus = pgEnum("attendance_status", ["PRESENT", "ABSENT"]);
+
+export const attendance = pgTable(
+  "attendance",
+  {
+    studentId: uuid("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+    date: date("date").notNull(), // YYYY-MM-DD (IST day)
+    status: attendanceStatus("status").notNull(),
+    markedBy: uuid("marked_by").references(() => admins.id, { onDelete: "set null" }),
+    markedAt: tsz("marked_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.studentId, t.date] }), index("attendance_date_idx").on(t.date)]
+);
+
 // Relations
 export const batchesRelations = relations(batches, ({ many }) => ({
   students: many(students),

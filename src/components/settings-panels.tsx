@@ -437,3 +437,95 @@ export function KeyCheckButton() {
     </div>
   );
 }
+
+// ---------------------------------------------------------------- batches
+
+export function BatchesPanel({ batches }: { batches: Array<{ id: string; name: string; students: number }> }) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    setPending("create");
+    setError(null);
+    const r = await api<{ batch: { name: string } }>("/api/batches", "POST", { name });
+    setPending(null);
+    if (!r.ok || !r.data) return setError(r.error);
+    setName("");
+    toast.success(`Created ${r.data.batch.name}`, { description: "Import students into it from the Students page." });
+    router.refresh();
+  }
+
+  async function rename() {
+    if (!editing) return;
+    setPending(editing.id);
+    const r = await api(`/api/batches/${editing.id}`, "PATCH", { name: editing.name });
+    setPending(null);
+    if (!r.ok) return toast.error("Could not rename", { description: r.error ?? undefined });
+    setEditing(null);
+    router.refresh();
+  }
+
+  return (
+    <div className="flex flex-col">
+      <ul className="divide-y divide-border border-b border-border">
+        {batches.map((b) => (
+          <li key={b.id} className="flex items-center gap-3 px-4 py-2.5">
+            {editing?.id === b.id ? (
+              <form
+                className="flex flex-1 items-center gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  rename();
+                }}
+              >
+                <Input value={editing.name} onChange={(e) => setEditing({ id: b.id, name: e.target.value })} className="h-8" autoFocus aria-label="Batch name" />
+                <Button type="submit" size="sm" disabled={pending !== null || !editing.name.trim()}>
+                  {pending === b.id && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                  Save
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(null)}>
+                  Cancel
+                </Button>
+              </form>
+            ) : (
+              <>
+                <span className="flex-1 text-sm">{b.name}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {b.students} student{b.students === 1 ? "" : "s"}
+                </span>
+                <Button variant="ghost" size="sm" onClick={() => setEditing({ id: b.id, name: b.name })}>
+                  Rename
+                </Button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={create} className="flex flex-col gap-2 p-4">
+        <Label htmlFor="new-batch" className="text-xs">
+          New batch
+        </Label>
+        <div className="flex gap-2">
+          <Input id="new-batch" value={name} onChange={(e) => setName(e.target.value)} placeholder="Batch 2" />
+          <Button type="submit" variant="outline" disabled={!name.trim() || pending !== null}>
+            {pending === "create" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+            Create
+          </Button>
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-red-300">
+            {error}
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          Then use <span className="text-foreground">Students → Import CSV</span> and pick the batch. Attendance shows every batch; contests, homework and practice stay on
+          the first batch for now.
+        </p>
+      </form>
+    </div>
+  );
+}

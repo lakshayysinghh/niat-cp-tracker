@@ -1,9 +1,10 @@
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
 import { TimeAgo } from "@/components/client-bits";
-import { AdminsPanel, GroupsPanel, KeyCheckButton, PasswordForm } from "@/components/settings-panels";
+import { AdminsPanel, BatchesPanel, GroupsPanel, KeyCheckButton, PasswordForm } from "@/components/settings-panels";
 import { EmptyState, ErrorBanner, PageHeader, Panel, stickyHead, td, th } from "@/components/ui-kit";
 import { requireRole, verifySession } from "@/lib/auth";
+import { listBatches } from "@/lib/batches";
 import { getSettings } from "@/lib/queries/settings";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,7 @@ function duration(start: Date, end: Date | null) {
 export default async function SettingsPage() {
   const session = await verifySession();
   requireRole(session, "admin");
-  const s = await getSettings();
+  const [s, batchList] = await Promise.all([getSettings(), listBatches()]);
   const staleCron = isCronStale(s.lastCronAt);
 
   return (
@@ -50,9 +51,14 @@ export default async function SettingsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <Panel title="Linked groups" description="New contests in these groups are added automatically." className="lg:col-span-2">
-          <GroupsPanel groups={s.groups} />
-        </Panel>
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <Panel title="Batches" description="Create and rename batches; students are assigned on import.">
+            <BatchesPanel batches={batchList} />
+          </Panel>
+          <Panel title="Linked groups" description="New contests in these groups are added automatically.">
+            <GroupsPanel groups={s.groups} />
+          </Panel>
+        </div>
 
         <Panel
           title="Sync log"

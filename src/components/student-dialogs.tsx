@@ -27,8 +27,14 @@ function verificationToast(v: Verification | undefined) {
 
 // ---------------------------------------------------------------- add / edit
 
+export interface BatchOption {
+  id: string;
+  name: string;
+}
+
 export interface EditableStudent {
   id: string;
+  batchId?: string;
   niatId: string;
   name: string | null;
   college: string | null;
@@ -53,10 +59,14 @@ export function StudentFormDialog({
   open,
   onOpenChange,
   student,
+  batches = [],
+  defaultBatchId,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   student?: EditableStudent;
+  batches?: BatchOption[];
+  defaultBatchId?: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -72,6 +82,7 @@ export function StudentFormDialog({
       college: String(f.get("college") ?? ""),
       phone: String(f.get("phone") ?? ""),
       cfHandle: String(f.get("cfHandle") ?? ""),
+      batchId: String(f.get("batchId") ?? "") || undefined,
     };
     setPending(true);
     setError(null);
@@ -83,6 +94,7 @@ export function StudentFormDialog({
       if (values.college.trim() !== (student.college ?? "")) patch.college = values.college;
       if (values.phone.trim() !== student.phone) patch.phone = values.phone;
       if (values.cfHandle.trim() !== student.enteredHandle && values.cfHandle.trim() !== student.cfHandle) patch.cfHandle = values.cfHandle;
+      if (values.batchId && values.batchId !== student.batchId) patch.batchId = values.batchId;
       if (Object.keys(patch).length === 0) {
         setPending(false);
         onOpenChange(false);
@@ -127,11 +139,27 @@ export function StudentFormDialog({
               <Input id="name" name="name" defaultValue={student?.name ?? ""} />
             </Field>
           </div>
-          <div className="col-span-2">
+          <div className={batches.length > 1 ? "" : "col-span-2"}>
             <Field id="college" label="College">
               <Input id="college" name="college" defaultValue={student?.college ?? ""} />
             </Field>
           </div>
+          {batches.length > 1 && (
+            <Field id="batchId" label="Batch">
+              <select
+                id="batchId"
+                name="batchId"
+                defaultValue={student?.batchId ?? defaultBatchId ?? batches[0]?.id}
+                className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              >
+                {batches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <div className="col-span-2">
             <Field id="cfHandle" label="Codeforces handle" hint="A handle, @handle or profile link">
               <Input id="cfHandle" name="cfHandle" defaultValue={student?.cfHandle} required className="font-mono" />
@@ -157,7 +185,7 @@ export function StudentFormDialog({
   );
 }
 
-export function AddStudentButton() {
+export function AddStudentButton({ batches = [], defaultBatchId }: { batches?: BatchOption[]; defaultBatchId?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -165,7 +193,7 @@ export function AddStudentButton() {
         <Plus className="size-4" aria-hidden />
         Add student
       </Button>
-      {open && <StudentFormDialog open={open} onOpenChange={setOpen} />}
+      {open && <StudentFormDialog open={open} onOpenChange={setOpen} batches={batches} defaultBatchId={defaultBatchId} />}
     </>
   );
 }
@@ -237,6 +265,7 @@ interface PreviewRow {
   college: string | null;
   action: "insert" | "update" | "unchanged";
   handleChanged: boolean;
+  batchChanged?: boolean;
 }
 interface Failure {
   row: number;
@@ -244,8 +273,10 @@ interface Failure {
   reason: string;
 }
 
-export function ImportStudentsButton() {
+export function ImportStudentsButton({ batches = [], defaultBatchId }: { batches?: BatchOption[]; defaultBatchId?: string }) {
   const router = useRouter();
+  const [batchId, setBatchId] = useState(defaultBatchId ?? batches[0]?.id ?? "");
+  const batchName = batches.find((b) => b.id === batchId)?.name;
   const fileRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [csv, setCsv] = useState("");
@@ -281,7 +312,7 @@ export function ImportStudentsButton() {
     const r = await api<{ preview: PreviewRow[]; failed: Failure[]; inserted: number; updated: number; unchanged: number; verification: Verification }>(
       "/api/students/import",
       "POST",
-      { csv, dryRun },
+      { csv, dryRun, batchId: batchId || undefined },
     );
     setPending(null);
     if (!r.ok || !r.data) {
@@ -343,6 +374,20 @@ export function ImportStudentsButton() {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
+              {batches.length > 1 && !preview && (
+                <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                  Import into
+                  <select value={batchId} onChange={(e) => setBatchId(e.target.value)} className="h-8 rounded-md border border-input bg-transparent px-2 text-sm text-foreground">
+                    {batches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span>Students already in another batch move here.</span>
+                </label>
+              )}
+              {preview && batchName && <p className="text-xs text-muted-foreground">Importing into <span className="text-foreground">{batchName}</span></p>}
               <div className="flex flex-wrap items-center gap-2">
                 <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => loadFile(e.target.files?.[0])} />
                 <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
@@ -394,7 +439,7 @@ export function ImportStudentsButton() {
                             <td className="px-2 py-1 font-mono">{p.cfHandle}</td>
                             <td className="px-2 py-1">
                               <span className={cn(p.action === "insert" && "text-emerald-300", p.action === "update" && "text-sky-300")}>
-                                {p.action === "insert" ? "new" : p.action === "update" ? (p.handleChanged ? "update · new handle" : "update") : "unchanged"}
+                                {p.action === "insert" ? "new" : p.action === "update" ? ["update", p.handleChanged && "new handle", p.batchChanged && `moves to ${batchName ?? "this batch"}`].filter(Boolean).join(" · ") : "unchanged"}
                               </span>
                             </td>
                           </tr>
@@ -446,7 +491,7 @@ export function ImportStudentsButton() {
 
 function FailureList({ failed }: { failed: Failure[] }) {
   return (
-    <div className="rounded-lg border border-red-400/20 bg-red-500/[0.05] p-3">
+    <div className="rounded-lg border border-red-400/20 bg-red-500/5 p-3">
       <p className="mb-1.5 text-xs font-medium text-red-200">Rejected rows (not imported)</p>
       <ul className="scrollbar-thin max-h-32 space-y-1 overflow-auto text-xs text-red-200/90">
         {failed.map((f) => (

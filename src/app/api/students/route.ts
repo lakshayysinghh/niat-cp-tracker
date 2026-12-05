@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiSession } from "@/lib/auth";
+import { resolveBatchId } from "@/lib/batches";
 import { jsonError } from "@/lib/http";
 import { createStudent, StudentConflictError, StudentInputError } from "@/lib/students";
 import { isUniqueViolation } from "@/lib/sync/respond";
@@ -13,7 +14,9 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object") return jsonError(400, "BAD_REQUEST", "Send a JSON body with niatId, phone, cfHandle and name");
 
   try {
-    const { student, verification } = await createStudent(body, auth.adminId);
+    const batchId = await resolveBatchId(typeof body.batchId === "string" ? body.batchId : undefined);
+    if (!batchId) return jsonError(400, "UNKNOWN_BATCH", "That batch does not exist");
+    const { student, verification } = await createStudent(body, auth.adminId, batchId);
     return NextResponse.json({ student, verification }, { status: 201 });
   } catch (err) {
     if (err instanceof StudentInputError) return jsonError(400, err.code, err.message);

@@ -1,13 +1,15 @@
 import "server-only";
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { contestProblems, contests, participations, problemCells, students, type ParticipationKind } from "@/db/schema";
+import { batches, contestProblems, contests, participations, problemCells, students, type ParticipationKind } from "@/db/schema";
 import { getDefaultBatchId } from "@/lib/sync/runs";
 
 /** Server-only reads for Students, Student detail and Batch overview (Section 8). */
 
 export interface RosterRow {
   id: string;
+  batchId: string;
+  batchName: string;
   niatId: string;
   name: string | null;
   college: string | null;
@@ -42,11 +44,12 @@ async function syncedContests(batchId: string) {
     .orderBy(sql`${contests.startsAt} desc nulls last`, sql`${contests.createdAt} desc`);
 }
 
+/** Every batch's students (the Students page filters by batch on the client). */
 export async function listRoster(): Promise<{ rows: RosterRow[]; contestsTracked: number }> {
   const batchId = await getDefaultBatchId();
   const p = participations;
-  const [roster, totals, tracked] = await Promise.all([
-    db.select().from(students).where(eq(students.batchId, batchId)).orderBy(asc(students.niatId)),
+  const [roster, totals, tracked, batchRows, trackedByBatch] = await Promise.all([
+    db.select().from(students).orderBy(asc(students.niatId)),
     db
       .select({
         studentId: p.studentId,
@@ -58,12 +61,22 @@ export async function listRoster(): Promise<{ rows: RosterRow[]; contestsTracked
       .from(p)
       .groupBy(p.studentId),
     syncedContests(batchId),
+    db.select({ id: batches.id, name: batches.name }).from(batches),
+    db
+      .select({ batchId: contests.batchId, n: sql<number>`count(*)`.mapWith(Number) })
+      .from(contests)
+      .where(isNotNull(contests.lastSyncedAt))
+      .groupBy(contests.batchId),
   ]);
   const by = new Map(totals.map((t) => [t.studentId, t]));
+  const batchName = new Map(batchRows.map((b) => [b.id, b.name]));
+  const contestsIn = new Map(trackedByBatch.map((t) => [t.batchId, t.n]));
   const rows = roster.map((s) => {
     const t = by.get(s.id);
     return {
       id: s.id,
+      batchId: s.batchId,
+      batchName: batchName.get(s.batchId) ?? "—",
       niatId: s.niatId,
       name: s.name,
       college: s.college,
@@ -76,7 +89,7 @@ export async function listRoster(): Promise<{ rows: RosterRow[]; contestsTracked
       cfRank: s.cfRank,
       cfLastOnlineAt: s.cfLastOnlineAt,
       liveAttended: t?.liveAttended ?? 0,
-      contestsTracked: tracked.length,
+      contestsTracked: contestsIn.get(s.batchId) ?? 0,
       liveSolves: t?.liveSolves ?? 0,
       virtualSolves: t?.virtualSolves ?? 0,
       upsolves: t?.upsolves ?? 0,

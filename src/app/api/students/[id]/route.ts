@@ -19,7 +19,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/students/[
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return jsonError(400, "BAD_REQUEST", "Send any of niatId, phone, name, college, cfHandle");
-  const patch = Object.fromEntries(Object.entries(body).filter(([k]) => ["phone", "name", "college", "cfHandle", "niatId"].includes(k)));
+  const patch = Object.fromEntries(Object.entries(body).filter(([k]) => ["phone", "name", "college", "cfHandle", "niatId", "batchId"].includes(k)));
   if (Object.keys(patch).length === 0) return jsonError(400, "BAD_REQUEST", "Send any of niatId, phone, name, college, cfHandle");
 
   try {

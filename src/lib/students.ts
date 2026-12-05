@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { db } from "@/db";
-import { students, type Student } from "@/db/schema";
+import { batches, students, type Student } from "@/db/schema";
 import { cleanRows, cleanStudent, normalizeHandle, normalizeNiatId, type CleanRow, type RawRow, type RowFailure } from "@/lib/csv";
 import { normalizePhone } from "@/lib/phone";
 import { verifyHandles, type VerifyResult } from "@/lib/sync/handles";
@@ -51,7 +51,7 @@ export class StudentInputError extends Error {
 
 // ---------------------------------------------------------------- single student
 
-export async function createStudent(input: Record<string, unknown>, adminId: string) {
+export async function createStudent(input: Record<string, unknown>, adminId: string, batchIdArg?: string) {
   const c = cleanStudent(input);
   if (!c.ok) throw new StudentInputError(c.reason);
   const v = c.value;
@@ -61,7 +61,7 @@ export async function createStudent(input: Record<string, unknown>, adminId: str
   const [byHandle] = await db.select({ niatId: students.niatId }).from(students).where(eq(students.handleLower, v.handleLower));
   if (byHandle) throw new StudentConflictError("DUPLICATE_HANDLE", `Handle ${v.cfHandle} already belongs to ${byHandle.niatId}`);
 
-  const batchId = await getDefaultBatchId();
+  const batchId = batchIdArg ?? (await getDefaultBatchId());
   const [created] = await db
     .insert(students)
     .values({ batchId, niatId: v.niatId, name: v.name, college: v.college, phone: v.phone, enteredHandle: v.enteredHandle, cfHandle: v.cfHandle, handleLower: v.handleLower })
@@ -89,6 +89,11 @@ export async function updateStudent(id: string, patch: Record<string, unknown>, 
   if (patch.college !== undefined) {
     const college = String(patch.college ?? "").trim();
     set.college = college ? college.slice(0, 200) : null;
+  }
+  if (patch.batchId !== undefined) {
+    const [b] = await db.select({ id: batches.id }).from(batches).where(eq(batches.id, String(patch.batchId)));
+    if (!b) throw new StudentInputError("That batch does not exist");
+    set.batchId = b.id;
   }
   if (patch.niatId !== undefined) {
     const n = normalizeNiatId(String(patch.niatId ?? ""));
@@ -145,17 +150,21 @@ export type ImportAction = "insert" | "update" | "unchanged";
 export interface PreviewRow extends CleanRow {
   action: ImportAction;
   handleChanged: boolean;
+  /** an existing student who moves into the import's batch */
+  batchChanged: boolean;
 }
 
 export interface ImportPlan {
   preview: PreviewRow[];
   failed: RowFailure[];
+  batchId: string;
 }
 
 /** Read-only: clean the rows and check them against the database. Shared by dry run and commit. */
-export async function planImport(rows: readonly RawRow[]): Promise<ImportPlan> {
+export async function planImport(rows: readonly RawRow[], batchId?: string): Promise<ImportPlan> {
+  const target = batchId ?? (await getDefaultBatchId());
   const { valid, failed } = cleanRows(rows);
-  if (valid.length === 0) return { preview: [], failed };
+  if (valid.length === 0) return { preview: [], failed, batchId: target };
 
   const existing = await db.select().from(students).where(inArray(students.niatId, valid.map((r) => r.niatId)));
   const byNiat = new Map(existing.map((s) => [s.niatId, s]));
@@ -174,20 +183,21 @@ export async function planImport(rows: readonly RawRow[]): Promise<ImportPlan> {
     }
     const cur = byNiat.get(r.niatId);
     if (!cur) {
-      preview.push({ ...r, action: "insert", handleChanged: false });
+      preview.push({ ...r, action: "insert", handleChanged: false, batchChanged: false });
       continue;
     }
     const enteredLower = normalizeHandle(cur.enteredHandle);
     const sameHandle = r.handleLower === cur.handleLower || (enteredLower.ok && enteredLower.handle.toLowerCase() === r.handleLower);
-    const same = sameHandle && cur.phone === r.phone && (cur.name ?? null) === r.name && (cur.college ?? null) === r.college && cur.enteredHandle === r.enteredHandle;
-    preview.push({ ...r, action: same ? "unchanged" : "update", handleChanged: !sameHandle });
+    const batchChanged = cur.batchId !== target;
+    const same = !batchChanged && sameHandle && cur.phone === r.phone && (cur.name ?? null) === r.name && (cur.college ?? null) === r.college && cur.enteredHandle === r.enteredHandle;
+    preview.push({ ...r, action: same ? "unchanged" : "update", handleChanged: !sameHandle, batchChanged });
   }
   failed.sort((a, b) => a.row - b.row);
-  return { preview, failed };
+  return { preview, failed, batchId: target };
 }
 
 export async function commitImport(plan: ImportPlan, adminId: string) {
-  const batchId = await getDefaultBatchId();
+  const batchId = plan.batchId;
   const inserts = plan.preview.filter((r) => r.action === "insert");
   const updates = plan.preview.filter((r) => r.action === "update");
 
@@ -210,8 +220,8 @@ export async function commitImport(plan: ImportPlan, adminId: string) {
   }
   for (const r of updates) {
     const set: Partial<typeof students.$inferInsert> = r.handleChanged
-      ? { phone: r.phone, name: r.name, college: r.college, ...resetHandle(r.enteredHandle, r.cfHandle) }
-      : { phone: r.phone, name: r.name, college: r.college, enteredHandle: r.enteredHandle };
+      ? { batchId, phone: r.phone, name: r.name, college: r.college, ...resetHandle(r.enteredHandle, r.cfHandle) }
+      : { batchId, phone: r.phone, name: r.name, college: r.college, enteredHandle: r.enteredHandle };
     statements.push(db.update(students).set(set).where(eq(students.niatId, r.niatId)));
   }
   if (statements.length) await db.batch(statements as [BatchItem<"pg">, ...BatchItem<"pg">[]]);

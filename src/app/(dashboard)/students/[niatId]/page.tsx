@@ -9,6 +9,8 @@ import { HandleBadge, ParticipationBadge } from "@/components/status-badge";
 import { EmptyState, Meter, PageHeader, Panel, Stat, stickyHead, tableScroll, td, th } from "@/components/ui-kit";
 import { verifySession } from "@/lib/auth";
 import { fixed1, formatDateIST, formatPhone, isPlaceholderNiatId, pct, problemUrl, profileUrl } from "@/lib/format";
+import { listBatches } from "@/lib/batches";
+import { getStudentAttendance } from "@/lib/queries/attendance";
 import { getStudentHomework } from "@/lib/queries/homework";
 import { getStudentPractice } from "@/lib/queries/practice";
 import { getStudentDetail } from "@/lib/queries/students";
@@ -25,7 +27,14 @@ export default async function StudentPage({ params }: PageProps<"/students/[niat
   const d = await getStudentDetail(decodeURIComponent(niatId));
   if (!d) notFound();
   const { student: s, history, kpis } = d;
-  const [practice, homework] = await Promise.all([getStudentPractice(s.id), getStudentHomework(s.id, s.batchId)]);
+  const [practice, homework, classAtt, batchList] = await Promise.all([
+    getStudentPractice(s.id),
+    getStudentHomework(s.id, s.batchId),
+    getStudentAttendance(s.id, s.batchId),
+    listBatches(),
+  ]);
+  const batches = batchList.map((b) => ({ id: b.id, name: b.name }));
+  const batchName = batchList.find((b) => b.id === s.batchId)?.name;
 
   return (
     <div className="flex flex-col gap-6">
@@ -43,6 +52,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[niat
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-mono">{s.niatId}</span>
             {isPlaceholderNiatId(s.niatId) && <span className="text-amber-300">ID missing: use Edit to set the real NIAT ID</span>}
+            {batchName && batches.length > 1 && <span>{batchName}</span>}
             {s.college && <span>{s.college}</span>}
             <span className="inline-flex items-center gap-1">
               <Phone className="size-3.5" aria-hidden />
@@ -59,13 +69,20 @@ export default async function StudentPage({ params }: PageProps<"/students/[niat
         }
         actions={
           <EditStudentButton
-            student={{ id: s.id, niatId: s.niatId, name: s.name, college: s.college, phone: s.phone, enteredHandle: s.enteredHandle, cfHandle: s.cfHandle }}
+            student={{ id: s.id, batchId: s.batchId, niatId: s.niatId, name: s.name, college: s.college, phone: s.phone, enteredHandle: s.enteredHandle, cfHandle: s.cfHandle }}
+            batches={batches}
           />
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat label="Attendance" value={pct(kpis.attendedLive, kpis.contests)} hint={`${kpis.attendedLive} of ${kpis.contests} live`} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <Stat
+          label="Class attendance"
+          value={classAtt.pct == null ? "—" : `${classAtt.pct}%`}
+          tone={classAtt.pct != null && classAtt.pct < 75 ? "warn" : "default"}
+          hint={classAtt.classDays ? `${classAtt.present} of ${classAtt.classDays} days${classAtt.missed[0] ? ` · last missed ${classAtt.missed[0].slice(8, 10)}/${classAtt.missed[0].slice(5, 7)}` : ""}` : "not taken yet"}
+        />
+        <Stat label="Contest attendance" value={pct(kpis.attendedLive, kpis.contests)} hint={`${kpis.attendedLive} of ${kpis.contests} live`} />
         <Stat label="Avg solved live" value={fixed1(kpis.avgSolvedLive)} hint="per contest attended" />
         <Stat label="Live solves" value={kpis.liveSolves} hint={kpis.virtualSolves ? `+ ${kpis.virtualSolves} virtual` : undefined} />
         <Stat label="Upsolves" value={kpis.upsolves} hint={kpis.upsolveRate == null ? undefined : `${Math.round(kpis.upsolveRate * 100)}% upsolve rate`} />
