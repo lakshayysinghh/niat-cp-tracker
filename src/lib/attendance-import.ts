@@ -25,6 +25,17 @@ export interface AttendancePreview {
   warnings: string[];
   marks: { new: number; changed: number; same: number };
   notes: number;
+  /** The sheet as it will be saved: one entry per data row, in sheet order. */
+  rows: PreviewRow[];
+}
+
+export type CellChange = "new" | "changed" | "same";
+export interface PreviewRow {
+  row: number;
+  name: string | null;
+  niatId: string | null;
+  matched: boolean;
+  days: Record<string, { status: Mark | null; note: string | null; change: CellChange | null; was: Mark | null }>;
 }
 
 type Plan =
@@ -67,6 +78,15 @@ export async function planAttendanceImport(text: string, batchId: string, today:
     warnings: parsed.warnings,
     marks: { new: 0, changed: 0, same: 0 },
     notes: 0,
+    rows: [],
+  };
+  const gridRows: Array<{ studentId: string | null; out: PreviewRow }> = [];
+  const toGrid = (r: (typeof parsed.rows)[number], studentId: string | null, niatId: string | null, name: string | null) => {
+    const days: PreviewRow["days"] = {};
+    for (const [date, v] of Object.entries(r.days)) days[date] = { status: v.status, note: v.note, change: null, was: null };
+    const out: PreviewRow = { row: r.row, name: r.name ?? name, niatId, matched: studentId !== null, days };
+    gridRows.push({ studentId, out });
+    preview.rows.push(out);
   };
   const dateStat = new Map(preview.dates.map((d) => [d.date, d]));
   const write: Extract<Plan, { ok: true }>["write"] = [];
@@ -87,14 +107,17 @@ export async function planAttendanceImport(text: string, batchId: string, today:
         phone: r.phone,
         reason: other ? `This phone belongs to ${other.niatId} in ${batchNames.get(other.batchId) ?? "another batch"}` : `Not in ${batch.name} (no matching mobile, NIAT ID, handle or unique name)`,
       });
+      toGrid(r, null, r.niatId, null);
       continue;
     }
     const first = seen.get(s.id);
     if (first !== undefined) {
       preview.unmatched.push({ row: r.row, name: r.name, phone: r.phone, reason: `Same student as row ${first}; this row is skipped` });
+      toGrid(r, null, s.niatId, s.name);
       continue;
     }
     seen.set(s.id, r.row);
+    toGrid(r, s.id, s.niatId, s.name);
     preview.matched.push({ row: r.row, niatId: s.niatId, name: s.name, by });
     for (const w of r.warnings) preview.rowWarnings.push({ row: r.row, name: r.name ?? s.name, warning: w });
     for (const [date, v] of Object.entries(r.days)) {
@@ -122,6 +145,14 @@ export async function planAttendanceImport(text: string, batchId: string, today:
       if (!cur.has(k) || cur.get(k) === null) preview.marks.new++;
       else if (cur.get(k) === w.status) preview.marks.same++;
       else preview.marks.changed++;
+    }
+    for (const { studentId, out } of gridRows) {
+      if (!studentId) continue;
+      for (const [date, c] of Object.entries(out.days)) {
+        const was = cur.get(`${studentId}|${date}`) ?? null;
+        c.was = was;
+        if (c.status) c.change = was === null ? "new" : was === c.status ? "same" : "changed";
+      }
     }
   }
   return { ok: true, preview, write };
