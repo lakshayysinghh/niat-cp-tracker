@@ -121,7 +121,7 @@ export function StudentsTable({ rows, batches = [] }: { rows: RosterTableRow[]; 
                     {r.niatId}
                   </Link>
                   {isPlaceholderNiatId(r.niatId) && (
-                    <button type="button" onClick={() => setEditing(r)} className="ml-2 rounded border border-amber-400/30 px-1 text-[10px] text-amber-300 hover:bg-amber-500/10">
+                    <button type="button" onClick={() => setEditing(r)} className="ml-2 rounded border border-amber-400/30 px-1 text-[10px] text-amber-700 dark:text-amber-300 hover:bg-amber-500/10">
                       ID missing · edit
                     </button>
                   )}
@@ -149,7 +149,7 @@ export function StudentsTable({ rows, batches = [] }: { rows: RosterTableRow[]; 
                   <span className="text-muted-foreground"> / {r.contestsTracked}</span>
                 </td>
                 <td className={cn(td, "text-right tabular-nums")}>{r.liveSolves}</td>
-                <td className={cn(td, "text-right tabular-nums")}>{r.upsolves ? <span className="text-sky-300">{r.upsolves}</span> : <span className="text-muted-foreground">0</span>}</td>
+                <td className={cn(td, "text-right tabular-nums")}>{r.upsolves ? <span className="text-sky-700 dark:text-sky-300">{r.upsolves}</span> : <span className="text-muted-foreground">0</span>}</td>
                 <td className={cn(td, "whitespace-nowrap text-xs text-muted-foreground")}>
                   <TimeAgo date={r.cfLastOnlineAt} />
                 </td>
@@ -159,7 +159,7 @@ export function StudentsTable({ rows, batches = [] }: { rows: RosterTableRow[]; 
                       <Pencil className="size-3.5" aria-hidden />
                       <span className="sr-only">Edit</span>
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setDeleting(r)} title={`Delete ${r.niatId}`} className="text-muted-foreground hover:text-red-300">
+                    <Button variant="ghost" size="sm" onClick={() => setDeleting(r)} title={`Delete ${r.niatId}`} className="text-muted-foreground hover:text-red-600 dark:hover:text-red-300">
                       <Trash2 className="size-3.5" aria-hidden />
                       <span className="sr-only">Delete</span>
                     </Button>

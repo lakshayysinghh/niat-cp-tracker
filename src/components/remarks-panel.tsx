@@ -78,7 +78,7 @@ export function RemarksEditor({ studentId, remarks, compact = false }: { student
               className="h-8 w-40"
             />
           </div>
-          {existing && <span className="pb-2 text-xs text-amber-300">Replaces the note for {shortDate(date)}</span>}
+          {existing && <span className="pb-2 text-xs text-amber-700 dark:text-amber-300">Replaces the note for {shortDate(date)}</span>}
         </div>
         <Textarea
           value={content}
@@ -112,7 +112,7 @@ export function RemarksEditor({ studentId, remarks, compact = false }: { student
                 disabled={pending !== null}
                 title={`Delete the ${shortDate(r.date)} remark`}
                 aria-label={`Delete the ${shortDate(r.date)} remark`}
-                className="self-start rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-red-300 focus:opacity-100 group-hover:opacity-100"
+                className="self-start rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-red-600 dark:hover:text-red-300 focus:opacity-100 group-hover:opacity-100"
               >
                 {pending === r.id ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
               </button>

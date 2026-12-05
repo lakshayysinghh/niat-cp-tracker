@@ -68,7 +68,7 @@ export function ContestsTable({ contests, rosterSize }: { contests: ContestListI
               onlyIssues ? "border-red-400/40 bg-red-500/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground",
             )}
           >
-            <AlertTriangle className="size-3.5 text-red-300" aria-hidden />
+            <AlertTriangle className="size-3.5 text-red-600 dark:text-red-300" aria-hidden />
             Sync issues
             <span className="tabular-nums opacity-60">{issues}</span>
           </button>
@@ -125,12 +125,12 @@ export function ContestsTable({ contests, rosterSize }: { contests: ContestListI
                   </td>
                   <td className={cn(td, "text-right tabular-nums")}>{pct(c.stats.upsolved, c.stats.upsolveBase)}</td>
                   <td className={cn(td, "text-right tabular-nums")}>
-                    {c.stats.zeroLive > 0 ? <span className="text-amber-300">{c.stats.zeroLive}</span> : <span className="text-muted-foreground">0</span>}
+                    {c.stats.zeroLive > 0 ? <span className="text-amber-700 dark:text-amber-300">{c.stats.zeroLive}</span> : <span className="text-muted-foreground">0</span>}
                   </td>
                   <td className={cn(td, "whitespace-nowrap")}>
                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                       {c.lastSyncError && (
-                        <span title={c.lastSyncError} className="text-red-300">
+                        <span title={c.lastSyncError} className="text-red-600 dark:text-red-300">
                           <AlertTriangle className="size-3.5" aria-label="Last sync failed" />
                         </span>
                       )}
@@ -174,7 +174,7 @@ export function ContestsTable({ contests, rosterSize }: { contests: ContestListI
         {issues > 0 && (
           <>
             {" "}
-            · <AlertTriangle className="mx-0.5 inline size-3 text-red-300" aria-hidden /> hover a warning icon to see why a sync failed; a contest the API cannot see usually needs its{" "}
+            · <AlertTriangle className="mx-0.5 inline size-3 text-red-600 dark:text-red-300" aria-hidden /> hover a warning icon to see why a sync failed; a contest the API cannot see usually needs its{" "}
             <span className="text-foreground">Manager</span> box ticked on Codeforces.
           </>
         )}

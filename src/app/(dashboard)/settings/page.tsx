@@ -65,7 +65,7 @@ export default async function SettingsPage() {
           description="Last 50 runs: scheduled (GitHub Actions), manual refreshes and contest adds."
           className="lg:col-span-3"
           actions={
-            <span className={cn("inline-flex items-center gap-1.5 text-xs", staleCron ? "text-amber-300" : "text-muted-foreground")}>
+            <span className={cn("inline-flex items-center gap-1.5 text-xs", staleCron ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground")}>
               <span aria-hidden className={cn("size-1.5 rounded-full", staleCron ? "bg-amber-400" : "bg-emerald-400")} />
               Scheduled sync {s.lastCronAt ? <>last ran <TimeAgo date={s.lastCronAt} /></> : "has not run yet"}
             </span>
@@ -108,14 +108,14 @@ export default async function SettingsPage() {
                       <td className={cn(td, "whitespace-nowrap text-right tabular-nums text-muted-foreground")}>{duration(r.startedAt, r.finishedAt)}</td>
                       <td className={td}>
                         {r.ok === false ? (
-                          <span className="inline-flex items-start gap-1.5 text-xs text-red-300">
+                          <span className="inline-flex items-start gap-1.5 text-xs text-red-600 dark:text-red-300">
                             <XCircle className="mt-px size-3.5 shrink-0" aria-hidden />
                             <span className="line-clamp-2" title={r.error ?? undefined}>
                               {r.error ?? "Failed"}
                             </span>
                           </span>
                         ) : r.ok ? (
-                          <span className="inline-flex items-start gap-1.5 text-xs text-emerald-300">
+                          <span className="inline-flex items-start gap-1.5 text-xs text-emerald-700 dark:text-emerald-300">
                             <CheckCircle2 className="mt-px size-3.5 shrink-0" aria-hidden />
                             <span className="line-clamp-2 text-muted-foreground" title={r.error ?? undefined}>
                               {r.error ? r.error.replace(/^warning: /, "") : "OK"}

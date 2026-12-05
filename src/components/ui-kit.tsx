@@ -84,7 +84,7 @@ export function EmptyState({ icon, title, children }: { icon?: ReactNode; title:
 
 export function ErrorBanner({ children }: { children: ReactNode }) {
   return (
-    <div role="alert" className="rounded-lg border border-red-400/25 bg-red-500/[0.07] px-4 py-3 text-sm text-red-200">
+    <div role="alert" className="rounded-lg border border-red-400/25 bg-red-500/[0.07] px-4 py-3 text-sm text-red-600 dark:text-red-200">
       {children}
     </div>
   );

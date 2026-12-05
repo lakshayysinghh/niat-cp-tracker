@@ -54,7 +54,7 @@ export function PasswordForm() {
         </div>
       ))}
       {error && (
-        <p role="alert" className="text-sm text-red-300">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-300">
           {error}
         </p>
       )}
@@ -143,7 +143,7 @@ export function AdminsPanel({ admins, meId }: { admins: AdminRow[]; meId: string
                 disabled={self || last}
                 title={self ? "You cannot remove yourself" : last ? "You cannot remove the last admin" : `Remove ${a.email}`}
                 onClick={() => setRemoving(a)}
-                className="text-muted-foreground hover:text-red-300"
+                className="text-muted-foreground hover:text-red-600 dark:hover:text-red-300"
               >
                 <Trash2 className="size-3.5" aria-hidden />
                 <span className="sr-only">Remove</span>
@@ -201,7 +201,7 @@ export function AdminsPanel({ admins, meId }: { admins: AdminRow[]; meId: string
               </select>
             </div>
             {error && (
-              <p role="alert" className="text-sm text-red-300">
+              <p role="alert" className="text-sm text-red-600 dark:text-red-300">
                 {error}
               </p>
             )}
@@ -318,7 +318,7 @@ export function GroupsPanel({ groups }: { groups: GroupRow[] }) {
                 <input type="checkbox" checked={g.autoDiscover} disabled={pending === g.groupCode} onChange={() => toggle(g)} className="size-3.5 accent-emerald-400" />
                 Auto-add
               </label>
-              <Button variant="ghost" size="sm" onClick={() => unlink(g)} disabled={pending === g.groupCode} title={`Unlink ${g.groupCode}`} className="text-muted-foreground hover:text-red-300">
+              <Button variant="ghost" size="sm" onClick={() => unlink(g)} disabled={pending === g.groupCode} title={`Unlink ${g.groupCode}`} className="text-muted-foreground hover:text-red-600 dark:hover:text-red-300">
                 <Trash2 className="size-3.5" aria-hidden />
                 <span className="sr-only">Unlink</span>
               </Button>
@@ -338,7 +338,7 @@ export function GroupsPanel({ groups }: { groups: GroupRow[] }) {
           </Button>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-red-300">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-300">
             {error}
           </p>
         )}
@@ -398,7 +398,7 @@ export function KeyCheckButton() {
         Check Codeforces key
       </Button>
       {result && (
-        <div className={cn("w-full rounded-lg border px-3 py-2 text-xs", result.ok ? "border-emerald-400/25 text-emerald-200" : "border-red-400/25 text-red-200")}>
+        <div className={cn("w-full rounded-lg border px-3 py-2 text-xs", result.ok ? "border-emerald-400/25 text-emerald-700 dark:text-emerald-200" : "border-red-400/25 text-red-600 dark:text-red-200")}>
           <p className="inline-flex items-start gap-1.5">
             {result.ok && <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />}
             {result.text}
@@ -414,14 +414,14 @@ export function KeyCheckButton() {
                 {d.secretFingerprint} <span className="text-muted-foreground">({d.secretLength} chars)</span>
               </dd>
               <dt>Clock vs Codeforces</dt>
-              <dd className={cn("tabular-nums", skewBad ? "text-red-300" : "text-foreground")}>
+              <dd className={cn("tabular-nums", skewBad ? "text-red-600 dark:text-red-300" : "text-foreground")}>
                 {d.clockOffsetSeconds == null ? "unknown" : `${d.clockOffsetSeconds > 0 ? "+" : ""}${d.clockOffsetSeconds} s`}
                 {skewBad && " (too far off; signatures can fail)"}
               </dd>
               {d.issues.length > 0 && (
                 <>
-                  <dt className="text-amber-300">Problems</dt>
-                  <dd className="text-amber-200">{d.issues.join(" · ")}</dd>
+                  <dt className="text-amber-700 dark:text-amber-300">Problems</dt>
+                  <dd className="text-amber-700 dark:text-amber-200">{d.issues.join(" · ")}</dd>
                 </>
               )}
             </dl>
@@ -517,7 +517,7 @@ export function BatchesPanel({ batches }: { batches: Array<{ id: string; name: s
           </Button>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-red-300">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-300">
             {error}
           </p>
         )}

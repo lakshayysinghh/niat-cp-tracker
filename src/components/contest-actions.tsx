@@ -51,7 +51,7 @@ export function DeleteContestButton({ id, title, onDeleted }: { id: string; titl
 
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} title="Remove contest" className="text-muted-foreground hover:text-red-300">
+      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} title="Remove contest" className="text-muted-foreground hover:text-red-600 dark:hover:text-red-300">
         <Trash2 className="size-3.5" aria-hidden />
         <span className="sr-only">Remove</span>
       </Button>

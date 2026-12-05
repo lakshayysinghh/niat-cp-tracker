@@ -21,7 +21,7 @@ function Change({ now, then }: { now: number | null; then: number | null }) {
   if (d === 0) return <span className="text-muted-foreground">±0</span>;
   // Direction carries an arrow + sign, never colour alone.
   return (
-    <span className={cn("inline-flex items-center gap-0.5 tabular-nums", d > 0 ? "text-emerald-300" : "text-red-300")}>
+    <span className={cn("inline-flex items-center gap-0.5 tabular-nums", d > 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600 dark:text-red-300")}>
       {d > 0 ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}
       {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
     </span>
@@ -166,11 +166,11 @@ export function PracticeTable({ rows }: { rows: PracticeRow[] }) {
                 <td className={cn(td, "text-right tabular-nums")}>{r.avgRating28 ?? <span className="text-muted-foreground">—</span>}</td>
                 <td className={cn(td, "whitespace-nowrap text-right tabular-nums")}>
                   {r.daysSinceAc == null ? (
-                    <span className="text-amber-300">never</span>
+                    <span className="text-amber-700 dark:text-amber-300">never</span>
                   ) : r.daysSinceAc === 0 ? (
                     "today"
                   ) : (
-                    <span className={cn(r.daysSinceAc >= INACTIVE_DAYS && "text-amber-300")}>{r.daysSinceAc} d ago</span>
+                    <span className={cn(r.daysSinceAc >= INACTIVE_DAYS && "text-amber-700 dark:text-amber-300")}>{r.daysSinceAc} d ago</span>
                   )}
                 </td>
               </tr>

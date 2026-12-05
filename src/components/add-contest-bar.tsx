@@ -79,7 +79,7 @@ export function AddContestBar() {
           </label>
         )}
         {error && (
-          <span role="alert" className="text-red-300">
+          <span role="alert" className="text-red-600 dark:text-red-300">
             {error}
           </span>
         )}

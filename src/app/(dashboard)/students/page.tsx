@@ -20,7 +20,7 @@ export default async function StudentsPage() {
         description={
           <>
             {batches.length > 1 ? `${rows.length} students in ${batches.length} batches` : `${rows.length} in ${batches[0]?.name ?? "Batch 1"}`}
-            {issues > 0 && <span className="text-amber-300"> · {issues} handle issue{issues === 1 ? "" : "s"}</span>}
+            {issues > 0 && <span className="text-amber-700 dark:text-amber-300"> · {issues} handle issue{issues === 1 ? "" : "s"}</span>}
           </>
         }
         actions={

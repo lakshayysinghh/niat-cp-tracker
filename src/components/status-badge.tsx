@@ -48,10 +48,10 @@ export function cellCode(cell: CellLike | undefined): { text: string; csv: strin
 }
 
 const CELL_STYLE: Record<CellStatus, string> = {
-  SOLVED_LIVE: "bg-emerald-500/15 text-emerald-300 ring-emerald-400/25",
-  SOLVED_VIRTUAL: "bg-teal-500/15 text-teal-200 ring-teal-400/25",
-  UPSOLVED: "bg-sky-500/15 text-sky-300 ring-sky-400/25",
-  ATTEMPTED: "bg-amber-500/10 text-amber-300 ring-amber-400/20",
+  SOLVED_LIVE: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-emerald-400/25",
+  SOLVED_VIRTUAL: "bg-teal-500/15 text-teal-700 dark:text-teal-200 ring-teal-400/25",
+  UPSOLVED: "bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-sky-400/25",
+  ATTEMPTED: "bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-400/20",
 };
 
 export function CellBadge({ cell, problem }: { cell: CellLike | undefined; problem: string }) {
@@ -89,7 +89,7 @@ export function ParticipationBadge({ kind }: { kind: ParticipationKind | null })
 export function HandleBadge({ status, compact = false }: { status: "UNVERIFIED" | "VALID" | "INVALID"; compact?: boolean }) {
   if (status === "VALID") {
     return (
-      <span title="Verified on Codeforces" className="inline-flex items-center gap-1 text-xs text-emerald-300/90">
+      <span title="Verified on Codeforces" className="inline-flex items-center gap-1 text-xs text-emerald-700/90 dark:text-emerald-300/90">
         <CheckCircle2 className="size-3.5" aria-hidden />
         {!compact && "Verified"}
         {compact && <span className="sr-only">Verified</span>}
@@ -98,14 +98,14 @@ export function HandleBadge({ status, compact = false }: { status: "UNVERIFIED" 
   }
   if (status === "INVALID") {
     return (
-      <span title="Codeforces says this handle does not exist" className="inline-flex items-center gap-1 text-xs text-red-300">
+      <span title="Codeforces says this handle does not exist" className="inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-300">
         <AlertTriangle className="size-3.5" aria-hidden />
         {compact ? <span className="sr-only">Not found</span> : "Not found"}
       </span>
     );
   }
   return (
-    <span title="Not verified yet" className="inline-flex items-center gap-1 text-xs text-amber-300">
+    <span title="Not verified yet" className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300">
       <CircleHelp className="size-3.5" aria-hidden />
       {compact ? <span className="sr-only">Unverified</span> : "Unverified"}
     </span>

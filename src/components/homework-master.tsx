@@ -21,7 +21,7 @@ function ScorePill({ solved, total }: { solved: number; total: number }) {
     <span
       className={cn(
         "inline-flex min-w-14 items-baseline justify-center gap-0.5 rounded-md px-1.5 py-0.5 tabular-nums ring-1 ring-inset",
-        tone === "complete" && "bg-emerald-500/15 text-emerald-200 ring-emerald-400/25",
+        tone === "complete" && "bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 ring-emerald-400/25",
         tone === "partial" && "bg-sky-500/10 text-foreground ring-sky-400/20",
         tone === "none" && "text-muted-foreground ring-border",
       )}

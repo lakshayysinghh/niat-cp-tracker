@@ -210,7 +210,7 @@ export function ContestMatrixTable({
                   <Link href={`/students/${encodeURIComponent(r.niatId)}`} className="font-mono text-xs hover:text-primary">
                     {r.niatId}
                   </Link>
-                  {isPlaceholderNiatId(r.niatId) && <div className="text-[10px] text-amber-300">ID missing</div>}
+                  {isPlaceholderNiatId(r.niatId) && <div className="text-[10px] text-amber-700 dark:text-amber-300">ID missing</div>}
                 </td>
                 <td className={cn(stick, c2, "border-b border-border px-3 py-2 group-hover:bg-muted")}>
                   <div className="truncate">{r.name ?? <span className="text-muted-foreground">—</span>}</div>
@@ -232,11 +232,11 @@ export function ContestMatrixTable({
                 </td>
                 <td className="border-b border-border px-3 py-2 text-right tabular-nums text-muted-foreground group-hover:bg-muted/60">{r.rank ?? "—"}</td>
                 <td className="whitespace-nowrap border-b border-border px-3 py-2 text-right tabular-nums group-hover:bg-muted/60">
-                  <span className={cn(r.participation && solvedOf(r) === 0 && "text-amber-300")}>{solvedOf(r)}</span>
+                  <span className={cn(r.participation && solvedOf(r) === 0 && "text-amber-700 dark:text-amber-300")}>{solvedOf(r)}</span>
                   <span className="text-muted-foreground"> / {n}</span>
                 </td>
                 <td className="border-b border-border px-3 py-2 text-right tabular-nums group-hover:bg-muted/60">
-                  {r.upsolved ? <span className="text-sky-300">{r.upsolved}</span> : <span className="text-muted-foreground">0</span>}
+                  {r.upsolved ? <span className="text-sky-700 dark:text-sky-300">{r.upsolved}</span> : <span className="text-muted-foreground">0</span>}
                 </td>
                 {problems.map((p) => (
                   <td key={p.index} className="border-b border-border px-1 py-1.5 text-center group-hover:bg-muted/60">

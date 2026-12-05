@@ -51,7 +51,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[niat
         description={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-mono">{s.niatId}</span>
-            {isPlaceholderNiatId(s.niatId) && <span className="text-amber-300">ID missing: use Edit to set the real NIAT ID</span>}
+            {isPlaceholderNiatId(s.niatId) && <span className="text-amber-700 dark:text-amber-300">ID missing: use Edit to set the real NIAT ID</span>}
             {batchName && batches.length > 1 && <span>{batchName}</span>}
             {s.college && <span>{s.college}</span>}
             <span className="inline-flex items-center gap-1">
@@ -123,10 +123,10 @@ export default async function StudentPage({ params }: PageProps<"/students/[niat
                     <td className={td}>
                       <Meter value={h.solvedLive + h.solvedVirtual} max={h.problemCount} label={`${h.solvedLive + h.solvedVirtual} / ${h.problemCount}`} />
                     </td>
-                    <td className={cn(td, "text-right tabular-nums")}>{h.upsolved ? <span className="text-sky-300">↻ {h.upsolved}</span> : <span className="text-muted-foreground">0</span>}</td>
+                    <td className={cn(td, "text-right tabular-nums")}>{h.upsolved ? <span className="text-sky-700 dark:text-sky-300">↻ {h.upsolved}</span> : <span className="text-muted-foreground">0</span>}</td>
                     <td className={td}>
                       {h.unsolved.length === 0 ? (
-                        <span className="text-xs text-emerald-300">All solved ✓</span>
+                        <span className="text-xs text-emerald-700 dark:text-emerald-300">All solved ✓</span>
                       ) : (
                         <div className="flex flex-wrap gap-1">
                           {h.unsolved.map((u) => (
@@ -138,7 +138,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[niat
                               title={`${u.index}. ${u.name}${u.rejected ? ` · ${u.rejected} wrong tries` : ""}`}
                               className={cn(
                                 "inline-flex h-6 min-w-7 items-center justify-center rounded-md border px-1.5 font-mono text-xs transition-colors hover:border-primary/50 hover:text-primary",
-                                u.rejected ? "border-amber-400/30 text-amber-200" : "border-border text-muted-foreground",
+                                u.rejected ? "border-amber-400/30 text-amber-700 dark:text-amber-200" : "border-border text-muted-foreground",
                               )}
                             >
                               {u.index}

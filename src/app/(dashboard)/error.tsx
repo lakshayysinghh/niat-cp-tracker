@@ -7,7 +7,7 @@ export default function DashboardError({ error, reset }: { error: Error & { dige
   const db = /DATABASE_URL|neon|fetch failed|ECONN|timeout/i.test(error.message);
   return (
     <div role="alert" className="mx-auto mt-16 flex max-w-lg flex-col items-center gap-3 rounded-xl border border-red-400/25 bg-red-500/[0.06] p-8 text-center">
-      <AlertTriangle className="size-6 text-red-300" aria-hidden />
+      <AlertTriangle className="size-6 text-red-600 dark:text-red-300" aria-hidden />
       <h2 className="font-medium">This page could not load</h2>
       <p className="text-sm text-muted-foreground">
         {db

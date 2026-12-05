@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
+import { ThemeSwitch, ThemeToggle } from "@/components/theme";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -72,7 +73,8 @@ export function NavShell({ email, children }: { email: string; children: ReactNo
         <nav aria-label="Main" className="flex flex-col gap-0.5 px-2">
           {links(true)}
         </nav>
-        <div className="mt-auto border-t border-sidebar-border px-3 py-3">
+        <div className="mt-auto flex flex-col gap-3 border-t border-sidebar-border px-3 py-3">
+          <ThemeSwitch />
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-xs text-muted-foreground" title={email}>
               {email}
@@ -97,6 +99,7 @@ export function NavShell({ email, children }: { email: string; children: ReactNo
           <nav aria-label="Main" className="ml-auto flex items-center gap-1">
             {links(false)}
           </nav>
+          <ThemeToggle />
           <button type="button" onClick={logout} aria-label="Log out" className="p-1 text-muted-foreground">
             <LogOut className="size-4" aria-hidden />
           </button>

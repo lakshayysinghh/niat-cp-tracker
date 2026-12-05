@@ -111,7 +111,7 @@ export function ImportMasterSheetButton() {
                 <span className="font-medium">{preview.matched.length}</span> students matched ·{" "}
                 <span className="font-medium">{preview.columns.filter((c) => c.status === "new").length}</span> new columns ·{" "}
                 <span className="font-medium">{preview.scoreCount}</span> scores · <span className="font-medium">{preview.remarkCount}</span> remarks
-                {preview.unmatched.length > 0 && <span className="text-amber-300"> · {preview.unmatched.length} rows not matched</span>}
+                {preview.unmatched.length > 0 && <span className="text-amber-700 dark:text-amber-300"> · {preview.unmatched.length} rows not matched</span>}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {preview.columns.map((c) => (
@@ -119,7 +119,7 @@ export function ImportMasterSheetButton() {
                     key={c.title}
                     className={cn(
                       "rounded-md border px-2 py-0.5 text-xs",
-                      c.status === "new" ? "border-emerald-400/30 text-emerald-200" : c.status === "count-changed" ? "border-amber-400/30 text-amber-200" : "border-border text-muted-foreground",
+                      c.status === "new" ? "border-emerald-400/30 text-emerald-700 dark:text-emerald-200" : c.status === "count-changed" ? "border-amber-400/30 text-amber-700 dark:text-amber-200" : "border-border text-muted-foreground",
                     )}
                     title={c.status === "count-changed" ? `Problem count changes from ${c.previousCount} to ${c.problemCount}` : undefined}
                   >
@@ -135,7 +135,7 @@ export function ImportMasterSheetButton() {
                 </p>
               )}
               {[...preview.warnings].length > 0 && (
-                <ul className="list-inside list-disc text-xs text-amber-200">
+                <ul className="list-inside list-disc text-xs text-amber-700 dark:text-amber-200">
                   {preview.warnings.map((w) => (
                     <li key={w}>{w}</li>
                   ))}
@@ -143,8 +143,8 @@ export function ImportMasterSheetButton() {
               )}
               {preview.unmatched.length > 0 && (
                 <div className="rounded-lg border border-amber-400/20 bg-amber-500/[0.05] p-3">
-                  <p className="mb-1.5 text-xs font-medium text-amber-200">Rows not matched to a student (skipped)</p>
-                  <ul className="space-y-1 text-xs text-amber-100/90">
+                  <p className="mb-1.5 text-xs font-medium text-amber-700 dark:text-amber-200">Rows not matched to a student (skipped)</p>
+                  <ul className="space-y-1 text-xs text-amber-700/90 dark:text-amber-100/90">
                     {preview.unmatched.map((u) => (
                       <li key={u.row}>
                         Row {u.row}
@@ -205,7 +205,7 @@ export function ImportMasterSheetButton() {
           )}
 
           {error && (
-            <p role="alert" className="text-sm text-red-300">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-300">
               {error}
             </p>
           )}
@@ -411,7 +411,7 @@ export function ManageColumnsButton({ columns }: { columns: HomeworkColumnView[]
                         )}
                       </td>
                       <td className="px-2 py-1.5">
-                        <Button variant="ghost" size="icon-sm" onClick={() => remove(c)} disabled={pending !== null} aria-label={`Delete ${c.title}`} className="text-muted-foreground hover:text-red-300">
+                        <Button variant="ghost" size="icon-sm" onClick={() => remove(c)} disabled={pending !== null} aria-label={`Delete ${c.title}`} className="text-muted-foreground hover:text-red-600 dark:hover:text-red-300">
                           {pending === c.id ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
                         </Button>
                       </td>

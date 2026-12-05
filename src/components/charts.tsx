@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  */
 
 const MARK = "#02a671";
-const GRID = "rgba(255,255,255,0.07)";
+const GRID = "var(--border)";
 const SURFACE = "var(--background)";
 
 function useWidth<T extends HTMLElement>() {
@@ -162,7 +162,7 @@ export function RatingChart({ points, height = 220 }: { points: Array<{ date: st
           </text>
           {hp && (
             <g>
-              <line x1={x(hp.date)} x2={x(hp.date)} y1={pad.t} y2={pad.t + h} stroke="rgba(255,255,255,0.25)" strokeWidth={1} />
+              <line x1={x(hp.date)} x2={x(hp.date)} y1={pad.t} y2={pad.t + h} stroke="var(--muted-foreground)" strokeOpacity={0.5} strokeWidth={1} />
               <circle cx={x(hp.date)} cy={y(hp.rating)} r={4} fill={MARK} stroke={SURFACE} strokeWidth={2} />
             </g>
           )}

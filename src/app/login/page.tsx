@@ -14,7 +14,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getSession()) redirect(nextPath);
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden p-6">
+    // Always night-styled: the liquid backdrop is designed for the dark palette.
+    <main className="dark relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6 text-foreground">
       <LiquidBackground className="absolute inset-0" />
       <div className="relative w-full max-w-sm">
         <LoginForm nextPath={nextPath} />

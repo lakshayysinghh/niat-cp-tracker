@@ -88,7 +88,7 @@ export default async function OverviewPage() {
                           key={r}
                           className={cn(
                             "rounded-md border px-1.5 py-0.5 text-[11px]",
-                            r.startsWith("HANDLE") ? "border-red-400/25 text-red-200" : "border-amber-400/25 text-amber-200",
+                            r.startsWith("HANDLE") ? "border-red-400/25 text-red-600 dark:text-red-200" : "border-amber-400/25 text-amber-700 dark:text-amber-200",
                           )}
                         >
                           {r.startsWith("HANDLE") ? "⚠ " : "• "}
@@ -122,7 +122,7 @@ export default async function OverviewPage() {
                   </span>
                   <span className="w-16 text-right tabular-nums" title={`${l.liveSolves} live + ${l.upsolves} upsolved`}>
                     {l.liveSolves + l.upsolves}
-                    {l.upsolves > 0 && <span className="ml-1 text-[11px] text-sky-300">↻{l.upsolves}</span>}
+                    {l.upsolves > 0 && <span className="ml-1 text-[11px] text-sky-700 dark:text-sky-300">↻{l.upsolves}</span>}
                   </span>
                 </li>
               ))}

@@ -166,7 +166,7 @@ export function StudentFormDialog({
             </Field>
           </div>
           {error && (
-            <p role="alert" className="col-span-2 text-sm text-red-300">
+            <p role="alert" className="col-span-2 text-sm text-red-600 dark:text-red-300">
               {error}
             </p>
           )}
@@ -367,9 +367,9 @@ export function ImportStudentsButton({ batches = [], defaultBatchId }: { batches
                 </div>
               </div>
               {result.verification.invalid.length > 0 && (
-                <p className="text-amber-300">Not found on Codeforces: {result.verification.invalid.join(", ")}. Fix them from the roster.</p>
+                <p className="text-amber-700 dark:text-amber-300">Not found on Codeforces: {result.verification.invalid.join(", ")}. Fix them from the roster.</p>
               )}
-              {result.verification.error && <p className="text-amber-300">Verification did not run: {result.verification.error}. Use “Verify handles” later.</p>}
+              {result.verification.error && <p className="text-amber-700 dark:text-amber-300">Verification did not run: {result.verification.error}. Use “Verify handles” later.</p>}
               {result.failed.length > 0 && <FailureList failed={result.failed} />}
             </div>
           ) : (
@@ -416,7 +416,7 @@ export function ImportStudentsButton({ batches = [], defaultBatchId }: { batches
                     <span className="font-medium">{preview.preview.filter((p) => p.action === "insert").length}</span> new ·{" "}
                     <span className="font-medium">{preview.preview.filter((p) => p.action === "update").length}</span> updated ·{" "}
                     <span className="text-muted-foreground">{preview.preview.filter((p) => p.action === "unchanged").length} unchanged</span>
-                    {preview.failed.length > 0 && <span className="text-red-300"> · {preview.failed.length} rejected</span>}
+                    {preview.failed.length > 0 && <span className="text-red-600 dark:text-red-300"> · {preview.failed.length} rejected</span>}
                   </p>
                   <div className="scrollbar-thin max-h-64 overflow-auto rounded-lg border border-border">
                     <table className="w-full text-xs">
@@ -438,7 +438,7 @@ export function ImportStudentsButton({ batches = [], defaultBatchId }: { batches
                             <td className="px-2 py-1 tabular-nums">{p.phone}</td>
                             <td className="px-2 py-1 font-mono">{p.cfHandle}</td>
                             <td className="px-2 py-1">
-                              <span className={cn(p.action === "insert" && "text-emerald-300", p.action === "update" && "text-sky-300")}>
+                              <span className={cn(p.action === "insert" && "text-emerald-700 dark:text-emerald-300", p.action === "update" && "text-sky-700 dark:text-sky-300")}>
                                 {p.action === "insert" ? "new" : p.action === "update" ? ["update", p.handleChanged && "new handle", p.batchChanged && `moves to ${batchName ?? "this batch"}`].filter(Boolean).join(" · ") : "unchanged"}
                               </span>
                             </td>
@@ -451,7 +451,7 @@ export function ImportStudentsButton({ batches = [], defaultBatchId }: { batches
                 </div>
               )}
               {error && (
-                <p role="alert" className="text-sm text-red-300">
+                <p role="alert" className="text-sm text-red-600 dark:text-red-300">
                   {error}
                 </p>
               )}
@@ -492,8 +492,8 @@ export function ImportStudentsButton({ batches = [], defaultBatchId }: { batches
 function FailureList({ failed }: { failed: Failure[] }) {
   return (
     <div className="rounded-lg border border-red-400/20 bg-red-500/5 p-3">
-      <p className="mb-1.5 text-xs font-medium text-red-200">Rejected rows (not imported)</p>
-      <ul className="scrollbar-thin max-h-32 space-y-1 overflow-auto text-xs text-red-200/90">
+      <p className="mb-1.5 text-xs font-medium text-red-600 dark:text-red-200">Rejected rows (not imported)</p>
+      <ul className="scrollbar-thin max-h-32 space-y-1 overflow-auto text-xs text-red-600/90 dark:text-red-200/90">
         {failed.map((f) => (
           <li key={`${f.row}-${f.reason}`}>
             Row {f.row}

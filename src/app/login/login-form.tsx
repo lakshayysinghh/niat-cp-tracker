@@ -62,7 +62,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
             <Input id="password" name="password" type="password" autoComplete="current-password" required className="h-10 bg-black/20" />
           </div>
           {error && (
-            <p role="alert" className="flex items-start gap-2 text-sm text-red-300">
+            <p role="alert" className="flex items-start gap-2 text-sm text-red-600 dark:text-red-300">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>{error}</span>
             </p>

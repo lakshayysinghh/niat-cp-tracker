@@ -244,7 +244,7 @@ export function AttendanceSheet({
                     <a href={`/students/${encodeURIComponent(s.niatId)}`} target="_blank" rel="noreferrer" className="truncate font-medium hover:text-primary">
                       {s.name ?? s.cfHandle}
                     </a>
-                    {unsaved && <span className="shrink-0 rounded-full border border-amber-400/40 px-2 py-px text-[11px] font-medium text-amber-300">Unsaved</span>}
+                    {unsaved && <span className="shrink-0 rounded-full border border-amber-400/40 px-2 py-px text-[11px] font-medium text-amber-700 dark:text-amber-300">Unsaved</span>}
                   </div>
                   <div className="truncate font-mono text-[11px] text-muted-foreground">{[s.niatId, s.college].filter(Boolean).join(" · ")}</div>
                 </div>
@@ -286,7 +286,7 @@ export function AttendanceSheet({
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur md:left-60">
           <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-8">
             <span className="text-sm">
-              <span className="font-medium text-amber-300">
+              <span className="font-medium text-amber-700 dark:text-amber-300">
                 {changes.length} unsaved change{changes.length === 1 ? "" : "s"}
               </span>{" "}
               <span className="text-muted-foreground">· {dayLabel(date, today)} · {batchName}</span>
