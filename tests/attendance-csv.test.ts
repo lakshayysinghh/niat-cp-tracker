@@ -12,8 +12,12 @@ describe("parseSheetDate (day first)", () => {
     ["03-08-26", "2026-08-03"],
     ["2026-08-03", "2026-08-03"],
     ["31/12/2026", "2026-12-31"],
+    ["23-Sep-2026", "2026-09-23"],
+    ["4-Dec-2026", "2026-12-04"],
+    ["5 October 2026", "2026-10-05"],
+    ["Sept 23, 2026", "2026-09-23"],
   ])("%s -> %s", (raw, iso) => expect(parseSheetDate(raw)).toBe(iso));
-  it.each(["31/02/2026", "Reasons", "08/2026", ""])("rejects %j", (raw) => expect(parseSheetDate(raw)).toBeNull());
+  it.each(["31/02/2026", "Reasons", "08/2026", "", "31-Sep-2026", "23-Foo-2026", "Notes 1, 2026"])("rejects %j", (raw) => expect(parseSheetDate(raw)).toBeNull());
 });
 
 describe("parseMark", () => {
@@ -65,6 +69,21 @@ describe("parseAttendanceSheet (team sheet layout)", () => {
 });
 
 describe("parseAttendanceSheet edge cases", () => {
+  it("real sheet: named-month dates, blank-header summary columns, NA, multi-line quoted reasons", () => {
+    const csv = [
+      "No,Name,College Name,Mobile No.,17/08/2026,Reasons,23-Sep-2026,Reasons,,,4-Dec-2026,Reasons",
+      '1,X,"Aurora\nuniversity",9000000001,Absent,"Mam I have exams\nfrom October 5 to 9",NA,,30,85.71%,Present,',
+    ].join("\n");
+    const r = parseAttendanceSheet(csv, TODAY);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.dates).toEqual(["2026-08-17", "2026-09-23", "2026-12-04"]);
+    expect(r.warnings).toEqual([]);
+    const [x] = r.rows;
+    expect(x.days["2026-08-17"]).toEqual({ status: "ABSENT", note: "Mam I have exams\nfrom October 5 to 9" });
+    expect(x.days["2026-09-23"]).toBeUndefined();
+    expect(x.days["2026-12-04"].status).toBe("PRESENT");
+    expect(x.warnings).toEqual([]);
+  });
   it("skips future date columns", () => {
     const r = parseAttendanceSheet("Name,Mobile No.,01/12/2026,25/12/2026\nX,9876543210,Present,Present", TODAY);
     if (!r.ok) throw new Error(r.error);

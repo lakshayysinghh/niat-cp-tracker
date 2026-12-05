@@ -33,12 +33,31 @@ const PRESENT = new Set(["present", "p", "yes", "y", "1", "✓", "✔", "true", 
 const ABSENT = new Set(["absent", "a", "no", "n", "0", "✗", "✘", "x", "false"]);
 
 /** "03/08/2026", "3-8-26", "2026-08-03" -> "2026-08-03" (day first). Null if not a real date. */
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** "Sep", "sept", "September" -> 9; anything else -> 0. */
+const monthNo = (s: string) => {
+  const k = s.toLowerCase();
+  return k.length >= 3 ? MONTHS.findIndex((mn) => mn.startsWith(k)) + 1 : 0;
+};
+
+// Also month names: "23-Sep-2026", "4 Dec 2026", "Sep 23, 2026".
 export function parseSheetDate(raw: string): string | null {
   const v = raw.trim();
   let y: number, m: number, d: number;
   let mt = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(v);
+  let named: RegExpExecArray | null;
   if (mt) [y, m, d] = [Number(mt[1]), Number(mt[2]), Number(mt[3])];
-  else {
+  else if ((named = /^(\d{1,2})(?:st|nd|rd|th)?[-/. ]+([A-Za-z]{3,9})\.?[-/., ]+(\d{2}|\d{4})$/.exec(v))) {
+    // "23-Sep-2026", "4 Dec 2026"
+    [d, m, y] = [Number(named[1]), monthNo(named[2]), Number(named[3])];
+    if (!m) return null;
+    if (y < 100) y += 2000;
+  } else if ((named = /^([A-Za-z]{3,9})\.?[-/ ]+(\d{1,2})(?:st|nd|rd|th)?[-/., ]+(\d{2}|\d{4})$/.exec(v))) {
+    // "Sep 23, 2026"
+    [m, d, y] = [monthNo(named[1]), Number(named[2]), Number(named[3])];
+    if (!m) return null;
+    if (y < 100) y += 2000;
+  } else {
     mt = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/.exec(v);
     if (!mt) return null;
     [d, m, y] = [Number(mt[1]), Number(mt[2]), Number(mt[3])];

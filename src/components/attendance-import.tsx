@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 
 interface Preview {
@@ -78,7 +77,7 @@ export function ImportAttendanceButton({ batchId, batchName, disabled }: { batch
         Import sheet
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-3xl">
+        <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>Import attendance into {batchName}</DialogTitle>
             <DialogDescription>
@@ -194,14 +193,16 @@ export function ImportAttendanceButton({ batchId, batchName, disabled }: { batch
                 </Button>
                 <span className="text-xs text-muted-foreground">{fileName ?? "or paste the sheet below"}</span>
               </div>
-              <Textarea
+              <textarea
                 value={csv}
                 onChange={(e) => {
                   setCsv(e.target.value);
                   setFileName(null);
                 }}
                 placeholder={"No,Name,College Name,Mobile No.,03/08/2026,05/08/2026,Reasons\n1,…"}
-                className="h-40 font-mono text-xs"
+                wrap="off"
+                spellCheck={false}
+                className="block h-48 w-full min-w-0 resize-none overflow-auto rounded-lg border border-input bg-transparent px-2.5 py-2 font-mono text-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
               />
             </div>
           )}
